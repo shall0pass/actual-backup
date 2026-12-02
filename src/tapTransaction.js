@@ -82,6 +82,7 @@ async function processTapTransaction({ config, body }) {
         dataDir,
         serverUrl: config.ACTUAL_SERVER_URL,
         password: config.ACTUAL_SERVER_PASSWORD,
+        sessionToken: config.ACTUAL_SERVER_TOKEN,
         syncId: config.ACTUAL_SYNC_ID,
         encryptionPassword: config.ACTUAL_ENCRYPTION_PASSWORD,
       });

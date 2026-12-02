@@ -21,6 +21,7 @@ function buildConfigPayload(body) {
     BACKUP_NAME: String(body.BACKUP_NAME || ''),
     ACTUAL_SERVER_URL: String(body.ACTUAL_SERVER_URL || ''),
     ACTUAL_SERVER_PASSWORD: String(body.ACTUAL_SERVER_PASSWORD || ''),
+    ACTUAL_SERVER_TOKEN: String(body.ACTUAL_SERVER_TOKEN || ''),
     ACTUAL_SYNC_ID: String(body.ACTUAL_SYNC_ID || ''),
     ACTUAL_ENCRYPTION_PASSWORD: String(body.ACTUAL_ENCRYPTION_PASSWORD || ''),
     CRON_SCHEDULE: String(body.CRON_SCHEDULE || ''),

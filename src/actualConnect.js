@@ -35,10 +35,12 @@ const verifyConnectivity = async (url) => {
   }
 };
 
-const initializeActual = async (dataDir, serverURL, password, timeoutMs) => {
+const initializeActual = async (dataDir, serverURL, password, sessionToken, timeoutMs) => {
+  const credentials = sessionToken ? { sessionToken } : { password };
+
   try {
     await Promise.race([
-      actual.init({ dataDir, serverURL, password }),
+      actual.init({ dataDir, serverURL, ...credentials }),
       new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), timeoutMs)),
     ]);
   } catch (err) {
@@ -53,7 +55,7 @@ const verifyAuthentication = async () => {
   try {
     const budgets = await actual.getBudgets();
     if (!budgets || budgets.length === 0) {
-      throw new Error('ACTUAL_PASSWORD is incorrect (no budgets found)');
+      throw new Error('No budgets found; check the server credentials and budget access');
     }
     return budgets;
   } catch (err) {
@@ -123,14 +125,14 @@ const RETRY_DELAY = 2000;
 // for calling `actual.shutdown()` when done, and must run this (and any
 // subsequent actual.* calls) inside withActualLock since @actual-app/api
 // holds one global connection per process.
-async function connectAndOpenBudget({ dataDir, serverUrl, password, syncId, encryptionPassword }) {
-  if (!serverUrl || !password || !syncId) {
-    throw new Error('Missing Actual server configuration: URL, password, and sync ID are all required.');
+async function connectAndOpenBudget({ dataDir, serverUrl, password, sessionToken, syncId, encryptionPassword }) {
+  if (!serverUrl || (!password && !sessionToken) || !syncId) {
+    throw new Error('Missing Actual server configuration: URL, password or API token, and sync ID are all required.');
   }
 
   const url = validateUrl(serverUrl);
   await verifyConnectivity(url);
-  await initializeActual(dataDir, url, password, TIMEOUT);
+  await initializeActual(dataDir, url, password, sessionToken, TIMEOUT);
   const budgets = await verifyAuthentication();
   verifyBudgetExists(budgets, syncId);
   await downloadBudget(syncId, encryptionPassword, RETRY_COUNT, RETRY_DELAY);

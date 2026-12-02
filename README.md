@@ -62,7 +62,7 @@ Point it at one or more Actual budgets, set a schedule and a retention policy fo
 
 6. Click **+ Add budget configuration** and fill in:
    - **Configuration name** — a label for this budget (e.g. "Personal Budget"), shown throughout the UI.
-   - **Actual Server URL / Password / Sync ID** — the Sync ID is in your budget's Advanced Settings in Actual.
+   - **Actual Server URL / Password or API token / Sync ID** — API tokens are created in Actual under **Settings → General → Security → API keys**. Enter the key in the API token field; when configured, it is used instead of the server password. The Sync ID is in your budget's Advanced Settings in Actual. If you previously saved an API key as the password, move it to the API token field.
    - **Actual Encryption Password** — only if the budget itself is end-to-end encrypted.
    - **Backup Schedule** — pick a time and days, or check "Use a custom cron expression instead" for full control. Leave all days unchecked to run daily.
    - **Retention Policy** — how many recent backups to keep, and whether to always keep one per month/year.

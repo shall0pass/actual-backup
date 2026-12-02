@@ -39,6 +39,7 @@ async function runBackup({ userId = defaultUserId, userEmail, configId = default
 
   const actual_url = configOverride.ACTUAL_SERVER_URL || persistedConfig.ACTUAL_SERVER_URL || '';
   const password = configOverride.ACTUAL_SERVER_PASSWORD || persistedConfig.ACTUAL_SERVER_PASSWORD || '';
+  const sessionToken = configOverride.ACTUAL_SERVER_TOKEN || persistedConfig.ACTUAL_SERVER_TOKEN || '';
   const sync_id = configOverride.ACTUAL_SYNC_ID || persistedConfig.ACTUAL_SYNC_ID || '';
   const ACTUAL_ENCRYPTION_PASSWORD = configOverride.ACTUAL_ENCRYPTION_PASSWORD || persistedConfig.ACTUAL_ENCRYPTION_PASSWORD || '';
 
@@ -57,8 +58,8 @@ async function runBackup({ userId = defaultUserId, userEmail, configId = default
     ? true
     : (keepYearlyRaw === true || keepYearlyRaw === 'true' || keepYearlyRaw === 'on');
 
-  if (!actual_url || !password || !sync_id) {
-    throw new Error('Missing Actual backup configuration for this budget. Save ACTUAL_SERVER_URL, ACTUAL_SERVER_PASSWORD, and ACTUAL_SYNC_ID in the web UI before running a backup.');
+  if (!actual_url || (!password && !sessionToken) || !sync_id) {
+    throw new Error('Missing Actual backup configuration for this budget. Save ACTUAL_SERVER_URL, ACTUAL_SERVER_PASSWORD or ACTUAL_SERVER_TOKEN, and ACTUAL_SYNC_ID in the web UI before running a backup.');
   }
 
   const compressBudget = () => {
@@ -142,6 +143,7 @@ async function runBackup({ userId = defaultUserId, userEmail, configId = default
         dataDir: activeDataDir,
         serverUrl: actual_url,
         password,
+        sessionToken,
         syncId: sync_id,
         encryptionPassword: ACTUAL_ENCRYPTION_PASSWORD,
       }).then(async (result) => {
