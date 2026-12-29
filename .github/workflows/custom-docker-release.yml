@@ -8,6 +8,8 @@ on:
     workflows: ["Auto Update Version and Release"]  # Must match the exact `name:` in autorelease.yml
     types:
       - completed
+  schedule:
+    - cron: '17 5 * * 1'
   workflow_dispatch:
     inputs:
       tag:
@@ -78,8 +80,8 @@ jobs:
         with:
           images: ghcr.io/shall0pass/actual-backup
           tags: |
-            type=raw,value=${{ steps.semver.outputs.tag }}
-            type=raw,value=${{ steps.semver.outputs.short }}
+            type=raw,value=${{ steps.semver.outputs.tag }},enable=${{ github.event_name != 'schedule' }}
+            type=raw,value=${{ steps.semver.outputs.short }},enable=${{ github.event_name != 'schedule' }}
             type=raw,value=latest
 
       - name: Login to GitHub Container Registry
@@ -95,6 +97,7 @@ jobs:
         with:
           context: .
           push: true
+          pull: true
           file: dockerfile
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.meta.outputs.tags }}
